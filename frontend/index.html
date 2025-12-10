@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Atiende Tu Escuela</title>
+  <style>
+    body{font-family:Inter,system-ui,Arial;margin:0;background:#f4f7fb;color:#222}
+    .card{max-width:420px;margin:10vh auto;padding:24px;background:#fff;border-radius:12px;box-shadow:0 6px 20px rgba(16,24,40,.08)}
+    h1{margin:0 0 8px;font-size:20px}
+    p{margin:0 0 20px;color:#555}
+    .btn{display:inline-block;padding:10px 14px;border-radius:8px;text-decoration:none;margin-right:8px;border:0;cursor:pointer}
+    .primary{background:#0369a1;color:#fff}
+    .outline{background:transparent;border:1px solid #cbd5e1;color:#0369a1}
+    label{display:block;margin:8px 0 4px;font-size:13px}
+    input{width:100%;padding:8px;border-radius:8px;border:1px solid #e6eef8}
+    .small{font-size:13px;color:#667085;margin-top:12px}
+  </style>
+</head>
+<body>
+  <div class="card" id="root">
+    <h1>Atiende Tu Escuela</h1>
+    <p>Proyecto simple — Estudiante de prepa</p>
+    <div id="home">
+      <button class="btn primary" onclick="show('login')">Iniciar sesión</button>
+      <button class="btn outline" onclick="show('register')">Registrarse</button>
+    </div>
+    <div id="login" style="display:none">
+      <label>Email</label><input id="loginEmail" type="email"/>
+      <label>Contraseña</label><input id="loginPass" type="password"/>
+      <div style="margin-top:12px">
+        <button class="btn primary" onclick="login()">Entrar</button>
+        <button class="btn" onclick="show('home')">Volver</button>
+      </div>
+      <p class="small" id="loginMsg"></p>
+    </div>
+    <div id="register" style="display:none">
+      <label>Nombre</label><input id="regName" />
+      <label>Email</label><input id="regEmail" type="email"/>
+      <label>Contraseña</label><input id="regPass" type="password"/>
+      <div style="margin-top:12px">
+        <button class="btn primary" onclick="register()">Registrarse</button>
+        <button class="btn" onclick="show('home')">Volver</button>
+      </div>
+      <p class="small" id="regMsg"></p>
+    </div>
+    <div id="verify" style="display:none">
+      <label>Código enviado al correo</label><input id="code" />
+      <label>Email (para verificar)</label><input id="verifyEmail" type="email"/>
+      <div style="margin-top:12px">
+        <button class="btn primary" onclick="verify()">Verificar</button>
+      </div>
+      <p class="small" id="verifyMsg"></p>
+    </div>
+    <div id="dashboard" style="display:none">
+      <h2>Bienvenido</h2>
+      <p>Has iniciado sesión correctamente (simulación).</p>
+      <button class="btn" onclick="logout()">Cerrar sesión</button>
+    </div>
+  </div>
+  <script>
+    const API = '/api'; // cuando subas al servidor, ajusta el proxy o la URL completa
+    function show(id){
+      ['home','login','register','verify','dashboard'].forEach(x=>document.getElementById(x).style.display='none');
+      document.getElementById(id).style.display='block';
+    }
+    async function register(){
+      const name = document.getElementById('regName').value;
+      const email = document.getElementById('regEmail').value;
+      const password = document.getElementById('regPass').value;
+      document.getElementById('regMsg').textContent = 'Enviando...';
+      try{
+        const res = await fetch(API+'/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,email,password})});
+        const j = await res.json();
+        if(res.ok){ document.getElementById('regMsg').textContent = j.message || 'Revisa tu correo'; 
+                     document.getElementById('verifyEmail').value = email;
+                     show('verify'); }
+        else document.getElementById('regMsg').textContent = j.error || 'Error';
+      }catch(e){ document.getElementById('regMsg').textContent = 'Error de conexión'; }
+    }
+    async function verify(){
+      const email = document.getElementById('verifyEmail').value;
+      const code = document.getElementById('code').value;
+      document.getElementById('verifyMsg').textContent = 'Verificando...';
+      try{
+        const res = await fetch(API+'/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,code})});
+        const j = await res.json();
+        if(res.ok){ document.getElementById('verifyMsg').textContent = j.message || 'Verificado'; show('login'); }
+        else document.getElementById('verifyMsg').textContent = j.error || 'Error';
+      }catch(e){ document.getElementById('verifyMsg').textContent = 'Error de conexión'; }
+    }
+    async function login(){
+      const email = document.getElementById('loginEmail').value;
+      const password = document.getElementById('loginPass').value;
+      document.getElementById('loginMsg').textContent = 'Iniciando...';
+      try{
+        const res = await fetch(API+'/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password})});
+        const j = await res.json();
+        if(res.ok){ document.getElementById('loginMsg').textContent = 'OK'; show('dashboard'); }
+        else document.getElementById('loginMsg').textContent = j.error || 'Usuario/contraseña inválidos';
+      }catch(e){ document.getElementById('loginMsg').textContent = 'Error de conexión'; }
+    }
+    function logout(){ show('home'); }
+  </script>
+</body>
+</html>
